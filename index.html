@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>梁杰财遇袭案 · 深度调查</title>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<style>
+:root {
+  --bg: #1e1e2e;
+  --surface: #2a2a3e;
+  --card: #313146;
+  --card-hover: #3a3a52;
+  --accent: #7c6aef;
+  --accent2: #4a9eff;
+  --text: #e0e0f0;
+  --text-dim: #a0a0b8;
+  --text-faint: #6a6a8a;
+  --border: #44445a;
+  --danger: #ef6a6a;
+  --success: #6ae1a0;
+  --warning: #ffd166;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  line-height: 1.7;
+  padding: 0 16px 60px;
+}
+.container { max-width: 960px; margin: 0 auto; }
+
+/* Header */
+header {
+  text-align: center;
+  padding: 48px 0 32px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 32px;
+}
+header h1 {
+  font-size: 2.2rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+  background: linear-gradient(135deg, #e0e0f0, #7c6aef);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.meta-badges {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+  margin-top: 16px;
+}
+.badge {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 14px;
+  font-size: 0.82rem; color: var(--text-dim);
+}
+.badge strong { color: var(--accent); font-weight: 600; }
+
+/* TOC */
+nav.toc {
+  background: var(--surface); border-radius: 12px;
+  padding: 20px 24px; margin-bottom: 36px;
+}
+nav.toc h2 { font-size: 0.95rem; color: var(--text-dim); margin-bottom: 12px; }
+nav.toc ol { padding-left: 20px; }
+nav.toc li { margin: 6px 0; font-size: 0.92rem; }
+nav.toc a { color: var(--accent2); text-decoration: none; }
+nav.toc a:hover { text-decoration: underline; }
+
+/* Sections */
+section { margin-bottom: 40px; }
+section h2 {
+  font-size: 1.4rem; font-weight: 700;
+  margin-bottom: 16px; padding-bottom: 8px;
+  border-bottom: 2px solid var(--accent);
+  display: inline-block;
+}
+section p { margin-bottom: 12px; color: var(--text); font-size: 0.95rem; }
+
+/* Stat cards */
+.stat-row {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px; margin: 20px 0;
+}
+.stat-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 18px;
+  text-align: center;
+}
+.stat-card .value { font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+.stat-card .label { font-size: 0.8rem; color: var(--text-dim); margin-top: 4px; }
+
+/* Tables */
+table {
+  width: 100%; border-collapse: collapse; margin: 16px 0;
+  font-size: 0.9rem;
+}
+th, td {
+  padding: 10px 14px; text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+th { background: var(--surface); color: var(--text-dim); font-weight: 600; font-size: 0.85rem; }
+tr:hover td { background: var(--card); }
+
+/* Timeline */
+.timeline { position: relative; padding-left: 28px; margin: 20px 0; }
+.timeline::before {
+  content: ''; position: absolute; left: 8px; top: 0; bottom: 0;
+  width: 2px; background: var(--border);
+}
+.tl-item {
+  position: relative; margin-bottom: 20px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px 18px;
+}
+.tl-item::before {
+  content: ''; position: absolute; left: -24px; top: 18px;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--accent); border: 2px solid var(--bg);
+}
+.tl-item .tl-date {
+  font-size: 0.78rem; color: var(--accent); font-weight: 600;
+  margin-bottom: 4px;
+}
+.tl-item .tl-title { font-weight: 600; margin-bottom: 4px; }
+.tl-item .tl-desc { font-size: 0.88rem; color: var(--text-dim); }
+
+/* Cards */
+.card-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px; margin: 16px 0;
+}
+.info-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 18px;
+}
+.info-card h3 { font-size: 0.95rem; margin-bottom: 8px; color: var(--accent2); }
+.info-card p, .info-card li { font-size: 0.88rem; color: var(--text-dim); }
+.info-card ul { padding-left: 16px; }
+.info-card li { margin-bottom: 4px; }
+
+/* Person profile */
+.person-profile {
+  display: flex; gap: 18px; align-items: flex-start;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 20px; margin: 14px 0;
+}
+.person-avatar {
+  width: 56px; height: 56px; border-radius: 50%;
+  background: var(--accent); display: flex; align-items: center;
+  justify-content: center; font-size: 1.4rem; flex-shrink: 0;
+}
+.person-info h3 { font-size: 1rem; margin-bottom: 4px; }
+.person-info p { font-size: 0.88rem; color: var(--text-dim); }
+
+/* Callout */
+.callout {
+  background: var(--surface); border-left: 4px solid var(--accent);
+  border-radius: 0 10px 10px 0; padding: 16px 20px; margin: 16px 0;
+}
+.callout.danger { border-left-color: var(--danger); }
+.callout.warning { border-left-color: var(--warning); }
+.callout.success { border-left-color: var(--success); }
+.callout p { font-size: 0.9rem; color: var(--text-dim); }
+.callout strong { color: var(--text); }
+
+/* Sources */
+.sources ol { padding-left: 20px; }
+.sources li { margin-bottom: 8px; font-size: 0.85rem; color: var(--text-dim); }
+.sources a { color: var(--accent2); text-decoration: none; word-break: break-all; }
+.sources a:hover { text-decoration: underline; }
+
+/* D3 graph */
+#graph-section .graph-wrapper {
+  background: #141420; border: 1px solid var(--border);
+  border-radius: 14px; overflow: hidden;
+  position: relative; height: 520px;
+}
+#graph-svg { width: 100%; height: 100%; display: block; }
+.graph-toolbar {
+  display: flex; flex-wrap: wrap; gap: 10px;
+  padding: 14px 18px; background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.graph-toolbar label {
+  font-size: 0.85rem; color: var(--text-dim);
+  display: flex; align-items: center; gap: 6px;
+}
+.graph-toolbar input[type="text"] {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 6px; color: var(--text);
+  padding: 6px 12px; font-size: 0.85rem; width: 180px;
+}
+.graph-toolbar input[type="checkbox"] { accent-color: var(--accent); }
+.graph-legend {
+  display: flex; flex-wrap: wrap; gap: 16px;
+  padding: 12px 18px; background: var(--card);
+  border-top: 1px solid var(--border);
+  font-size: 0.8rem; color: var(--text-dim);
+}
+.legend-item { display: flex; align-items: center; gap: 6px; }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+/* Footer */
+footer {
+  text-align: center; padding: 32px 0;
+  font-size: 0.78rem; color: var(--text-faint);
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 600px) {
+  header h1 { font-size: 1.5rem; }
+  .stat-row { grid-template-columns: 1fr 1fr; }
+  .card-grid { grid-template-columns: 1fr; }
+  .person-profile { flex-direction: column; align-items: center; text-align: center; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <h1>梁杰财遇袭案 · 深度调查</h1>
+  <p style="font-size:0.92rem;color:var(--text-dim)">42 岁华人厨师纽约地铁遭三名未成年人围殴致死全记录</p>
+  <div class="meta-badges">
+    <span class="badge">案发 <strong>2026.11.25</strong></span>
+    <span class="badge">离世 <strong>2026.12.04</strong></span>
+    <span class="badge">下次开庭 <strong>12.14</strong></span>
+    <span class="badge">众筹 <strong>$3M+</strong></span>
+  </div>
+</header>
+
+<nav class="toc">
+  <h2>目录</h2>
+  <ol>
+    <li><a href="#overview">事件概述</a></li>
+    <li><a href="#victim">受害者生平</a></li>
+    <li><a href="#attack">案发经过</a></li>
+    <li><a href="#suspects">三名嫌疑人</a></li>
+    <li><a href="#judicial">司法进程</a></li>
+    <li><a href="#reactions">各方反应</a></li>
+    <li><a href="#controversy">争议焦点</a></li>
+    <li><a href="#impact">社会影响</a></li>
+    <li><a href="#timeline">完整时间线</a></li>
+    <li><a href="#watch">接下来关注什么</a></li>
+    <li><a href="#graph">关系图谱</a></li>
+    <li><a href="#sources">信源</a></li>
+  </ol>
+</nav>
+
+<!-- 1. 事件概述 -->
+<section id="overview">
+  <h2>事件概述</h2>
+  <p>2026 年 11 月 25 日晚（感恩节前夜），42 岁华人厨师梁杰财（Jacky Jie Cai Liang）结束 11 小时夜班后乘坐布鲁克林 D 线地铁回家，在 Fort Hamilton Parkway 站遭三名非裔未成年人围殴，头部遭严重踩踏，颅骨骨折、颅内大出血，送医后昏迷 9 天，于 12 月 4 日中午不治身亡。法医判定死因为钝器头部创伤并发症，定性为他杀（homicide）。</p>
+  <div class="stat-row">
+    <div class="stat-card"><div class="value">42 岁</div><div class="label">受害者年龄</div></div>
+    <div class="stat-card"><div class="value">11 小时</div><div class="label">当日连续工作时长</div></div>
+    <div class="stat-card"><div class="value">9 天</div><div class="label">昏迷抢救时间</div></div>
+    <div class="stat-card"><div class="value">10,000+</div><div class="label">游行参与人数</div></div>
+  </div>
+  <div class="stat-row">
+    <div class="stat-card"><div class="value">12/15/17</div><div class="label">三名嫌疑人年龄</div></div>
+    <div class="stat-card"><div class="value">15 次+</div><div class="label">三人合计被捕记录</div></div>
+    <div class="stat-card"><div class="value">$3M+</div><div class="label">GoFundMe 众筹（3.7 万捐者）</div></div>
+    <div class="stat-card"><div class="value">18 个月</div><div class="label">12 岁嫌犯最长初始安置期</div></div>
+  </div>
+</section>
+
+<!-- 2. 受害者 -->
+<section id="victim">
+  <h2>受害者生平</h2>
+  <div class="person-profile">
+    <div class="person-avatar">梁</div>
+    <div class="person-info">
+      <h3>梁杰财 / Jacky Jie Cai Liang（梁傑財）</h3>
+      <p>42 岁，广东人，2022 年移民纽约布鲁克林，在粤菜餐厅担任厨师。</p>
+    </div>
+  </div>
+  <div class="card-grid">
+    <div class="info-card">
+      <h3>工作与生活</h3>
+      <ul>
+        <li>每天工作 11 小时以上，天不亮出门、天黑回家</li>
+        <li>所有收入寄回国内，供养 75 岁母亲、需要长期医疗护理的妻子、11 岁儿子</li>
+        <li>有空跑步、学英语，准备申请美国公民身份</li>
+        <li>不会说英语（母亲/家属证实）</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h3>家庭</h3>
+      <ul>
+        <li>妻子：需要长期医疗护理</li>
+        <li>母亲：75 岁，留在中国</li>
+        <li>儿子：11 岁，留在中国</li>
+        <li>表亲 Jimmy Wu（吉米·吴）：39 岁，美国陆军退伍，住布鲁克林 17 年，负责处理事务</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h3>最后行程</h3>
+      <ul>
+        <li>11/25 晚结束 11 小时轮班</li>
+        <li>约 21:20 登上 D 线北行列车</li>
+        <li>原计划 11/26（11/26）飞回中国看家人</li>
+        <li>再未回家</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout">
+    <p><strong>器官捐献</strong>：家属最终决定捐献梁杰财的器官，以另一种方式延续善意。其 11 岁儿子未能见父亲最后一面。</p>
+  </div>
+</section>
+
+<!-- 3. 案发经过 -->
+<section id="attack">
+  <h2>案发经过</h2>
+  <p>以下为监控及执法部门公开信息的还原。纽约市警察局未正式发布完整监控视频，但 <em>New York Post</em> 获取了片段并公开。</p>
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-date">11/25 约 21:20 · D 线车厢内</div>
+      <div class="tl-title">挑衅开始</div>
+      <div class="tl-desc">三名未成年人在车厢内接近梁杰财。12 岁男孩先掀掉他的帽子，引发肢体冲突。梁杰财试图躲开、准备在下一站下车。</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-date">11/25 · Fort Hamilton Parkway 站台</div>
+      <div class="tl-title">追至站台围殴</div>
+      <div class="tl-desc">列车到站后，两名男孩追上站台。梁杰财被打倒在地。17 岁嫌疑人（Naizaya Gaddist）骑坐在其身上连续击打；15 岁女孩（Yana Jackson）在梁杰财失去意识后猛踩其头部。</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-date">送医 · Maimonides Medical Center</div>
+      <div class="tl-title">颅骨骨折 + 颅内出血</div>
+      <div class="tl-desc">紧急开颅手术，但梁杰财持续昏迷、瘫痪，依赖呼吸机维持生命。助理地区检察官在 12/1 庭审上告知法院："颅骨骨折、颅内出血，很可能两天内宣布脑死亡。"</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-date">12/4 中午 12:29</div>
+      <div class="tl-title">不治身亡</div>
+      <div class="tl-desc">脑死亡检测从 12/3 延至 12/4。医院宣告死亡，布鲁克林法医办公室同日判定死因为"钝器头部创伤并发症"，定性 he killed。</div>
+    </div>
+  </div>
+  <div class="callout danger">
+    <p><strong>关键细节</strong>：家属（岳母）与警探一起回看监控称，梁杰财不懂英语，被三个男孩靠近时没有回应。检方冈萨雷斯确认："毫无疑问，嫌疑人是施暴方，梁杰财是正当防卫。"</p>
+  </div>
+</section>
+
+<!-- 4. 三名嫌疑人 -->
+<section id="suspects">
+  <h2>三名嫌疑人</h2>
+  <p>三人均为非裔美国人，均为未成年人。据 B 站及社交媒体信息，三人此前已被逮捕 15 次以上。因未成年身份，纽约市警局未公开其姓名（Wikipedia 信息框中列出的名字为媒体后续报道引用，正式法律文件未公开）。</p>
+  <table>
+    <tr>
+      <th>姓名（媒体报道）</th><th>年龄</th><th>性别</th><th>被捕日期</th><th>指控</th><th>管辖</th>
+    </tr>
+    <tr>
+      <td>Christopher Rodriguez</td><td>12 岁</td><td>男</td>
+      <td>11/27</td><td>二级谋杀未遂 + 3 项重罪袭击</td><td>家庭法院（少年司法）</td>
+    </tr>
+    <tr>
+      <td>Naizaya Gaddist</td><td>17 岁</td><td>男</td>
+      <td>12/1</td><td>二级谋杀未遂 + 3 项重罪袭击 → 拟升级为二级谋杀</td><td>布鲁克林高等法院（按成人审）</td>
+    </tr>
+    <tr>
+      <td>Yana Jackson</td><td>15 岁</td><td>女</td>
+      <td>12/2</td><td>2 项群体袭击 + 2 项袭击 + 假冒身份（谎报 16 岁）</td><td>家庭法院（少年司法）</td>
+    </tr>
+  </table>
+  <div class="callout warning">
+    <p><strong>争议点</strong>：15 岁女孩的母亲接受媒体采访称"我女儿只是踢了一脚，没造成严重伤害，那是冲突中的自卫"，并要求警方为公布通缉照道歉。这一表态引发更大愤怒。检方后来将其谋杀未遂指控撤回，改为群体袭击，理由是其最初被判为"旁观者"而非主要施暴者。</p>
+  </div>
+</section>
+
+<!-- 5. 司法进程 -->
+<section id="judicial">
+  <h2>司法进程</h2>
+  <table>
+    <tr><th>日期</th><th>事件</th><th>详情</th></tr>
+    <tr><td>11/27</td><td>12 岁男孩被捕</td><td>家庭法院受理，arraignment 中"general denial"（一般否认）</td></tr>
+    <tr><td>12/1</td><td>17 岁男孩被捕</td><td>布鲁克林高等法院。ADA 告知：颅骨骨折 + 颅内出血，"可能两天内脑死亡"</td></tr>
+    <tr><td>12/2</td><td>15 岁女孩被母亲送去自首</td><td>最初谎报 16 岁；最初被控谋杀未遂 + 群体袭击 + 袭击</td></tr>
+    <tr><td>12/4</td><td>大陪审团起诉</td><td>17 岁：二级谋杀未遂。15 岁：谋杀未遂撤回，改为 2 项群体袭击 + 2 项袭击 + 假冒身份</td></tr>
+    <tr><td>12/4</td><td>死亡确认</td><td>法医判定他杀。检方表示待法医报告完成后将再次提交大陪审团，寻求二级谋杀指控</td></tr>
+    <tr><td>12/14</td><td>下次开庭（预告）</td><td>17 岁嫌疑人在布鲁克林高等法院出庭；检方拟申请按成人起诉</td></tr>
+  </table>
+  <div class="callout">
+    <p><strong>法律限制</strong>：纽约州法律禁止 12 岁未成年人按成人在刑事法庭受审，必须走家庭法院少年司法程序。初始安置期最长 18 个月，之后是否延长由法院决定。这意味着即便罪名升级为二级谋杀（法定刑 25 年–无期），12 岁嫌疑人实际面临的约束远轻于成人。</p>
+  </div>
+</section>
+
+<!-- 6. 各方反应 -->
+<section id="reactions">
+  <h2>各方反应</h2>
+  <table>
+    <tr><th>主体</th><th>行动 / 表态</th><th>时间</th></tr>
+    <tr><td><strong>市长马姆达尼</strong></td><td>探望家属，发英文+中文声明谴责"骇人且可鄙"，承诺追责，"每个深夜坐地铁的人都有权不带恐惧回家"</td><td>12/2 – 12/4</td></tr>
+    <tr><td><strong>特朗普</strong></td><td>发帖："美国政府已做好准备，有能力帮助纽约摆脱犯罪！犯罪几乎会在一夜之间消失。如果市长马姆达尼打个电话，我们就会立即行动。"</td><td>12/6</td></tr>
+    <tr><td><strong>马斯克</strong></td><td>在"华人的命也是命"帖下回复 "Yes"，被大量转发</td><td>12/5 前后</td></tr>
+    <tr><td><strong>参议员 Schumer</strong></td><td>"震惊和悲痛"，推动"迅速且确定的正义"；协助家属申请签证</td><td>12/4</td></tr>
+    <tr><td><strong>众议院少数党领袖 Jeffries</strong></td><td>"我们必须终结反亚裔仇恨的 scourge"，呼吁按仇恨犯罪调查</td><td>12/4</td></tr>
+    <tr><td><strong>市议员庄文怡 (Susan Zhuang)</strong></td><td>组织万人游行；"他的生命不廉价，我们的生命也不廉价"；四项诉求：仇恨犯罪调查、追责、增地铁警力、完善语言服务</td><td>12/5</td></tr>
+    <tr><td><strong>演员 Daniel Dae Kim</strong></td><td>"痛苦的回声"，要求马姆达尼保护亚裔社区</td><td>12/5</td></tr>
+    <tr><td><strong>MTA 主席 Janno Lieber</strong></td><td>质问嫌疑人父母："你们的孩子晚上 9:30 在外面乱跑，你们在干什么？"</td><td>12/4</td></tr>
+    <tr><td><strong>布鲁克林 DA 冈萨雷斯</strong></td><td>"毫无疑问嫌疑人是施暴方"；未定性为仇恨犯罪，"目前无充分证据表明出于种族偏见"；不排除后续定性</td><td>12/4 – 12/5</td></tr>
+  </table>
+</section>
+
+<!-- 7. 争议焦点 -->
+<section id="controversy">
+  <h2>争议焦点</h2>
+  <div class="card-grid">
+    <div class="info-card">
+      <h3>未成年人保护 vs 罪责匹配</h3>
+      <p>12 岁男孩走家庭法院，初始安置期最长 18 个月。即便 17 岁男孩被升为二级谋杀（法定刑 25 年–无期），12 岁和 15 岁的实际处罚与"踩碎颅骨致死"的后果是否对等，是华人社区最大不安。</p>
+    </div>
+    <div class="info-card">
+      <h3>仇恨犯罪定性</h3>
+      <p>检方目前"无证据表明出于种族偏见"，未按仇恨犯罪调查。庄文怡、Jeffries、APAC（国会亚裔太平洋岛民党团）均要求彻查。仇恨犯罪认定需要"明确指向特定族裔的动机证据"，门槛很高。</p>
+    </div>
+    <div class="info-card">
+      <h3>嫌疑人家属态度</h3>
+      <p>15 岁女孩母亲称"女儿只是踢了一脚、那是自卫"，要求警方道歉。12 岁男孩的辩护律师（B 站视频引用）称"他才 12 岁，难免不懂事犯错"，主张"不该将其送入监狱"。这些表态被大量华人认为"恬不知耻"。</p>
+    </div>
+    <div class="info-card">
+      <h3>媒体偏见争论</h3>
+      <p>NYC 律师/评论员 Joe Sweeny 公开批评："如果是三个白人少年把黑人男性活活打死，CNN 早就满屏 BLM 了。要么某人的种族是相关的，要么不是——不能两头占。"亚裔市议员 Chu 质疑官方回应只提"语言服务"而非追究施暴者。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8. 社会影响 -->
+<section id="impact">
+  <h2>社会影响</h2>
+  <div class="card-grid">
+    <div class="info-card">
+      <h3>万人游行（12/5）</h3>
+      <p>从布鲁克林 Cadman Plaza 出发，穿过布鲁克林大桥到曼哈顿市政厅。《世界日报》估计 10,000+ 人，一度占满大桥西行车道。标语："Stop Asian Hate""He just wanted to go home""We build New York, New York must protect us""下一个受害者是谁？"。欧阳靖到场协助维持秩序。出席政要：众议员 Grace Meng、州参议员 John Liu、市议长 Julie Menin、审计长 Mark Levine、公民倡导者 Jumaane Williams。</p>
+    </div>
+    <div class="info-card">
+      <h3>GoFundMe 众筹</h3>
+      <p>12/2 开筹（带家属赴美 + 葬礼 + 家庭支持）。12/4 晚超 $96 万；12/5 下午超 <strong>$300 万</strong>，37,000+ 名捐者。投资人 Bill Ackman 个人捐 $10,000。</p>
+    </div>
+    <div class="info-card">
+      <h3>旧金山守夜（12/6）</h3>
+      <p>旧金山华人社区 + 民选官员举行烛光悼念。湾区中餐厅老板杨晓川（Chino Yang）发视频声援，计划筹钱送往纽约。</p>
+    </div>
+    <div class="info-card">
+      <h3>中国社交媒体</h3>
+      <p>SCMP 报道：中国社交媒体上大量悲痛与愤怒，引发关于海外华人安全、青少年犯罪、深夜打工安全的讨论。《人民日报》客户端报道游行，称"重新引发公众对青少年暴力和少年司法体系的讨论"。</p>
+    </div>
+    <div class="info-card">
+      <h3>交通暴力趋势</h3>
+      <p>12/4 同日，布朗区 Fordham Heights 发生地铁凶杀（10 起 2026 年交通凶杀，vs 2025 年 4 起）。MTA 主席质问嫌疑人家长"晚上 9:30 孩子为何在外面"。NYPD 仍称 2026 年是"最安全年份之一"，但社区感受与数据脱节。</p>
+    </div>
+    <div class="info-card">
+      <h3>相关案件</h3>
+      <p>Wikipedia 关联：Michelle Go（2024 年被推入轨道）、Yao Pan Ma（2021 年遇袭 8 个月后死亡）、Vicha Ratanapakdee（2025 年旧金山 84 岁泰裔老人被推倒致死）。反亚裔暴力在纽约持续发生。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9. 完整时间线 -->
+<section id="timeline">
+  <h2>完整时间线</h2>
+  <div class="timeline">
+    <div class="tl-item"><div class="tl-date">11/25 21:20</div><div class="tl-title">案发 · D 线车厢 + Fort Hamilton Pkwy 站台</div><div class="tl-desc">梁杰财遭三名未成年人围殴，头部被踩</div></div>
+    <div class="tl-item"><div class="tl-date">11/25 深夜</div><div class="tl-title">送医 · Maimonides</div><div class="tl-desc">紧急开颅，昏迷，呼吸机维持</div></div>
+    <div class="tl-item"><div class="tl-date">11/26</div><div class="tl-title">原定回国</div><div class="tl-desc">梁杰财原计划当天飞回中国看家人，未能成行</div></div>
+    <div class="tl-item"><div class="tl-date">11/27</div><div class="tl-title">12 岁男孩被捕</div><div class="tl-desc">家庭法院受理</div></div>
+    <div class="tl-item"><div class="tl-date">12/1</div><div class="tl-title">17 岁男孩被捕 · 首次庭审</div><div class="tl-desc">ADA 告知脑死亡可能；NY Post 获取监控视频</div></div>
+    <div class="tl-item"><div class="tl-date">12/2</div><div class="tl-title">15 岁女孩被母亲送去自首</div><div class="tl-desc">最初谎报 16 岁；GoFundMe 开筹</div></div>
+    <div class="tl-item"><div class="tl-date">12/4 12:29</div><div class="tl-title">梁杰财不治身亡</div><div class="tl-desc">脑死亡检测延后一天后确认；法医判定他杀；器官捐献决定；17 岁大陪审团起诉（谋杀未遂）</div></div>
+    <div class="tl-item"><div class="tl-date">12/4</div><div class="tl-title">15 岁女孩指控调整</div><div class="tl-desc">谋杀未遂撤回，改群体袭击 + 假冒身份</div></div>
+    <div class="tl-item"><div class="tl-date">12/5</div><div class="tl-title">万人跨桥游行</div><div class="tl-desc">布鲁克林大桥 → 市政厅；10,000+ 人；GoFundMe 超 $300 万；马斯克回复 "Yes"</div></div>
+    <div class="tl-item"><div class="tl-date">12/6</div><div class="tl-title">旧金山守夜 · 特朗普发声</div><div class="tl-desc">特朗普称"如果市长打个电话，我们立即行动"</div></div>
+    <div class="tl-item"><div class="tl-date">12/7</div><div class="tl-title">BBC / 联合早报 / Euronews 报道</div><div class="tl-desc">国际媒体跟进，Wikipedia 建立条目</div></div>
+    <div class="tl-item"><div class="tl-date">12/14</div><div class="tl-title">下次开庭（预告）</div><div class="tl-desc">17 岁嫌疑人在布鲁克林高等法院出庭；检方拟升级二级谋杀 + 申请按成人审</div></div>
+  </div>
+</section>
+
+<!-- 10. 接下来关注什么 -->
+<section id="watch">
+  <h2>接下来关注什么</h2>
+  <div class="card-grid">
+    <div class="info-card">
+      <h3>12/14 开庭</h3>
+      <p>17 岁嫌疑人是否被正式按成人起诉；检方是否提交法医报告升级二级谋杀。这是全案最关键的节点。</p>
+    </div>
+    <div class="info-card">
+      <h3>仇恨犯罪定性</h3>
+      <p>DA 冈萨雷斯说"不排除"但未定性。如果后续证据（如三人是否有过反亚裔言行）支持，可能追加联邦仇恨犯罪指控。</p>
+    </div>
+    <div class="info-card">
+      <h3>少年司法改革压力</h3>
+      <p>此案将再次引发纽约州对"低龄重罪"处理方式的讨论。12 岁 = 最长 18 个月 vs 成人 = 25 年–无期的落差是政治焦点。</p>
+    </div>
+    <div class="info-card">
+      <h3>地铁安全政策</h3>
+      <p>庄文怡四项诉求（警力 / 语言服务 / 追诉 / 仇恨犯罪调查）是否会推动立法或 MTA 政策调整。2026 年交通凶杀已从 4 起（2025）升至 10 起。</p>
+    </div>
+    <div class="info-card">
+      <h3>家属赴美 + 葬礼</h3>
+      <p>Schumer 和 Jeffries 协助签证，梁杰财 11 岁儿子和 75 岁母亲尚未抵达纽约。葬礼安排待家属到齐后确定。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11. D3 关系图谱 -->
+<section id="graph-section">
+  <h2>关系图谱</h2>
+  <div class="graph-wrapper">
+    <div class="graph-toolbar">
+      <label><input type="text" id="graph-search" placeholder="搜索节点"></label>
+      <label><input type="checkbox" id="show-persons" checked> 人物</label>
+      <label><input type="checkbox" id="show-companies" checked> 机构</label>
+      <label><input type="checkbox" id="show-events" checked> 事件</label>
+      <label><input type="checkbox" id="show-law" checked> 法律/司法</label>
+      <label><input type="checkbox" id="show-politics" checked> 政治人物</label>
+    </div>
+    <svg id="graph-svg"></svg>
+    <div class="graph-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#7c6aef"></div>人物</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#4a9eff"></div>机构</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#ef6a6a"></div>事件</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#6ae1a0"></div>法律/司法</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#ffd166"></div>政治人物</div>
+    </div>
+  </div>
+</section>
+
+<!-- 12. 信源 -->
+<section id="sources" class="sources">
+  <h2>信源</h2>
+  <ol>
+    <li><a href="https://en.wikipedia.org/wiki/Murder_of_Liang_Jie_Cai">Wikipedia: Killing of Jacky Jie Cai Liang</a></li>
+    <li><a href="https://www.bbc.com/news/articles/cr782l5pwg94o">BBC: New Yorkers march to honour immigrant chef killed in subway attack</a></li>
+    <li><a href="https://www.zaobao.com.sg/en/news/world/thousands-march-justice-after-chinese-chef-dies-following-attack-three-youths-new-york">联合早报: Thousands march for justice</a></li>
+    <li><a href="https://www.globalpod.cn/article/5379">全球定制网: 纽约华人厨师遭 3 名未成年人围殴身亡</a></li>
+    <li><a href="https://abcnews.com/US/chef-assaulted-new-york-city-subway-platform-dies/story?id=138670549">ABC News: Chef assaulted on NYC subway platform declared dead</a></li>
+    <li><a href="https://www.cbsnews.com/newyork/news/liang-jie-cai-brooklyn-subway-beating-victim-dies/">CBS: Brooklyn chef brutally beaten in subway assault dies</a></li>
+    <li><a href="https://gothamist.com/news/thousands-rally-on-saturday-for-victim-of-brooklyn-subway-attack">Gothamist: Thousands rally for victim of Brooklyn subway attack</a></li>
+    <li><a href="https://www.scmp.com/news/china/diplomacy/article/3376979">SCMP: Chef's killing sparks grief and anger on Chinese social media</a></li>
+    <li><a href="https://www.pbs.org/newshour/nation/chinese-immigrant-chef-dies-after-nyc-subway-attack-12-year-old-among-charged">PBS/AP: Chinese immigrant chef dies after NYC subway attack</a></li>
+    <li><a href="https://www.newsweek.com/nyc-subway-attack-victim-dies-before-family-secures-us-visas-12796061">Newsweek: NYC subway attack victim dies before family secures US visas</a></li>
+    <li><a href="http://world.people.com.cn/n1/2026/1206/c1002-40846542.html">人民日报: 纽约华人厨师遇袭身亡 数千民众游行呼吁保障公共安全</a></li>
+    <li><a href="https://c.m.163.com/news/a/LDHNSHLA0550HXM1.html">网易/中新网: 特朗普回应华人厨师案</a></li>
+  </ol>
+  <p style="margin-top:16px;font-size:0.8rem;color:var(--text-faint)">⚠️ 本报告基于公开信息整理，嫌疑人姓名来自媒体引用（正式法律文件未公开），细节可能有后续更新。截至 2026 年 12 月 8 日。</p>
+</section>
+
+<footer>
+  信源标注 · 仅供个人了解参考 · 拾遗整理 2026.12.08
+</footer>
+
+</div><!-- /container -->
+
+<script>
+(function() {
+  const colorMap = {
+    person:   '#7c6aef',
+    company:  '#4a9eff',
+    event:    '#ef6a6a',
+    law:      '#6ae1a0',
+    politics: '#ffd166',
+  };
+
+  const nodes = [
+    {id:'liang', label:'梁杰财\n42岁华人厨师', type:'person', r:26},
+    {id:'suspect17', label:'Naizaya Gaddist\n17岁·主犯', type:'person', r:22},
+    {id:'suspect12', label:'Christopher Rodriguez\n12岁', type:'person', r:18},
+    {id:'suspect15', label:'Yana Jackson\n15岁', type:'person', r:18},
+    {id:'family', label:'11岁儿子\n75岁母亲·留中国', type:'person', r:16},
+    {id:'jimmywu', label:'Jimmy Wu\n表亲·陆军退伍', type:'person', r:14},
+    {id:'attack', label:'11/25 地铁围殴\nFort Hamilton Pkwy', type:'event', r:24},
+    {id:'death', label:'12/4 不治身亡\nMaimonides', type:'event', r:22},
+    {id:'march', label:'12/5 万人游行\n布鲁克林大桥', type:'event', r:20},
+    {id:'gofundme', label:'GoFundMe\n$3M+·37000捐者', type:'company', r:16},
+    {id:'nypd', label:'NYPD\n逮捕三人', type:'company', r:16},
+    {id:'brooklynDA', label:'布鲁克林DA\n冈萨雷斯', type:'company', r:18},
+    {id:'famcourt', label:'家庭法院\n12/15岁少年司法', type:'law', r:16},
+    {id:'2dmurder', label:'二级谋杀\n拟升级·12/14开庭', type:'law', r:20},
+    {id:'hatecrime', label:'仇恨犯罪调查\n未定性', type:'law', r:14},
+    {id:'mamdani', label:'市长马姆达尼\n中文声明谴责', type:'politics', r:18},
+    {id:'schumer', label:'参议员Schumer\n协助签证', type:'politics', r:14},
+    {id:'jeffries', label:'众院少领Jeffries\n呼吁仇恨犯罪调查', type:'politics', r:14},
+    {id:'zhuang', label:'市议员庄文怡\n组织游行·四项诉求', type:'politics', r:16},
+    {id:'trump', label:'特朗普\n"市长打个电话"', type:'politics', r:16},
+    {id:'musk', label:'马斯克\n回复"Yes"', type:'politics', r:14},
+    {id:'mta', label:'MTA\n10起交通凶杀', type:'company', r:14},
+    {id:'danielkim', label:'Daniel Dae Kim\n演员·声援', type:'person', r:12},
+    {id:'sweny', label:'Joe Sweeny\n律师·批媒体偏见', type:'person', r:12},
+  ];
+
+  const links = [
+    {source:'liang', target:'attack', label:'受害者'},
+    {source:'suspect17', target:'attack', label:'主施暴·骑坐击打'},
+    {source:'suspect12', target:'attack', label:'掀帽挑衅·追打'},
+    {source:'suspect15', target:'attack', label:'踩头部'},
+    {source:'attack', target:'death', label:'9天后'},
+    {source:'death', target:'march', label:'触发'},
+    {source:'zhuang', target:'march', label:'组织'},
+    {source:'family', target:'liang', label:'亲属'},
+    {source:'jimmywu', target:'family', label:'协助'},
+    {source:'jimmywu', target:'gofundme', label:'发起众筹'},
+    {source:'nypd', target:'suspect17', label:'12/1逮捕'},
+    {source:'nypd', target:'suspect12', label:'11/27逮捕'},
+    {source:'nypd', target:'suspect15', label:'12/2自首'},
+    {source:'brooklynDA', target:'suspect17', label:'起诉谋杀未遂'},
+    {source:'brooklynDA', target:'2dmurder', label:'拟升级'},
+    {source:'2dmurder', target:'suspect17', label:'12/14开庭'},
+    {source:'famcourt', target:'suspect12', label:'少年司法'},
+    {source:'famcourt', target:'suspect15', label:'少年司法'},
+    {source:'march', target:'mamdani', label:'家属探访'},
+    {source:'schumer', target:'family', label:'助签证'},
+    {source:'jeffries', target:'hatecrime', label:'呼吁调查'},
+    {source:'zhuang', target:'hatecrime', label:'四项诉求'},
+    {source:'trump', target:'mamdani', label:'施压'},
+    {source:'musk', target:'attack', label:'发声'},
+    {source:'mta', target:'nypd', label:'地铁治安'},
+    {source:'danielkim', target:'march', label:'声援'},
+    {source:'sweny', target:'attack', label:'批媒体'},
+  ];
+
+  const svg = d3.select('#graph-svg');
+  const wrapper = document.querySelector('#graph-section .graph-wrapper');
+  const W = wrapper.clientWidth - 2;
+  const H = wrapper.clientHeight - 80;
+  svg.attr('width', W).attr('height', H);
+
+  const g = svg.append('g');
+  const zoom = d3.zoom().scaleExtent([0.3, 4])
+    .on('zoom', e => g.attr('transform', e.transform));
+  svg.call(zoom);
+  svg.call(zoom.transform, d3.zoomIdentity.translate(W/2, H/2).scale(0.8).translate(-W/2, -H/2));
+
+  const simulation = d3.forceSimulation(nodes)
+    .force('link',    d3.forceLink(links).id(d=>d.id).distance(110).strength(0.4))
+    .force('charge',  d3.forceManyBody().strength(-400))
+    .force('center',  d3.forceCenter(W/2, H/2))
+    .force('collision', d3.forceCollide().radius(d=>d.r+8));
+
+  const link = g.append('g')
+    .selectAll('line')
+    .data(links)
+    .join('line')
+    .attr('stroke', '#4a4a6a')
+    .attr('stroke-width', 1.5)
+    .attr('stroke-opacity', 0.5);
+
+  const linkLabel = g.append('g')
+    .selectAll('text')
+    .data(links)
+    .join('text')
+    .text(d => d.label)
+    .attr('font-size', '9px')
+    .attr('fill', '#6a6a8a')
+    .attr('text-anchor', 'middle')
+    .attr('pointer-events', 'none');
+
+  const node = g.append('g')
+    .selectAll('g')
+    .data(nodes)
+    .join('g')
+    .call(d3.drag()
+      .on('start', (e,d) => { if(!e.active) simulation.alphaTarget(0.3).restart(); d.fx=d.x; d.fy=d.y; })
+      .on('drag',  (e,d) => { d.fx=e.x; d.fy=e.y; })
+      .on('end',   (e,d) => { if(!e.active) simulation.alphaTarget(0); d.fx=null; d.fy=null; }));
+
+  node.append('circle')
+    .attr('r', d => d.r)
+    .attr('fill', d => colorMap[d.type] || '#666')
+    .attr('fill-opacity', 0.25)
+    .attr('stroke', d => colorMap[d.type])
+    .attr('stroke-width', 2)
+    .attr('stroke-opacity', 0.8);
+
+  node.append('text')
+    .text(d => d.label.split('\n')[0])
+    .attr('text-anchor', 'middle')
+    .attr('dy', -4)
+    .attr('fill', '#e0e0f0')
+    .attr('font-size', '11px')
+    .attr('font-weight', '600');
+
+  node.append('text')
+    .text(d => d.label.split('\n').slice(1).join(' '))
+    .attr('text-anchor', 'middle')
+    .attr('dy', 12)
+    .attr('fill', '#8a8aaa')
+    .attr('font-size', '9px');
+
+  node.append('circle')
+    .attr('r', d => d.r + 4)
+    .attr('fill', 'transparent')
+    .attr('cursor', 'pointer')
+    .on('mouseenter', function(e, d) {
+      const connected = new Set();
+      links.forEach(l => {
+        if (l.source.id === d.id) connected.add(l.target.id);
+        if (l.target.id === d.id) connected.add(l.source.id);
+      });
+      connected.add(d.id);
+      node.select('circle').transition().duration(200)
+        .attr('fill-opacity', n => connected.has(n.id) ? 0.5 : 0.1);
+      node.selectAll('text').transition().duration(200)
+        .attr('fill-opacity', n => connected.has(n.id) ? 1 : 0.25);
+      link.transition().duration(200)
+        .attr('stroke', l => (l.source.id===d.id||l.target.id===d.id) ? colorMap[d.type] : '#4a4a6a')
+        .attr('stroke-opacity', l => (l.source.id===d.id||l.target.id===d.id) ? 0.9 : 0.1);
+      linkLabel.transition().duration(200)
+        .attr('fill-opacity', l => (l.source.id===d.id||l.target.id===d.id) ? 1 : 0.1);
+    })
+    .on('mouseleave', function() {
+      node.select('circle').transition().duration(200).attr('fill-opacity', 0.25);
+      node.selectAll('text').transition().duration(200).attr('fill-opacity', 1);
+      link.transition().duration(200).attr('stroke','#4a4a6a').attr('stroke-opacity',0.5);
+      linkLabel.transition().duration(200).attr('fill-opacity',1);
+    });
+
+  simulation.on('tick', () => {
+    link.attr('x1',d=>d.source.x).attr('y1',d=>d.source.y)
+        .attr('x2',d=>d.target.x).attr('y2',d=>d.target.y);
+    linkLabel.attr('x',d=>(d.source.x+d.target.x)/2)
+             .attr('y',d=>(d.source.y+d.target.y)/2 - 4);
+    node.attr('transform', d => `translate(${d.x},${d.y})`);
+  });
+
+  function applyFilters() {
+    const q = document.getElementById('graph-search').value.toLowerCase();
+    const typeChecks = {
+      person:   document.getElementById('show-persons').checked,
+      company:  document.getElementById('show-companies').checked,
+      event:    document.getElementById('show-events').checked,
+      law:      document.getElementById('show-law').checked,
+      politics: document.getElementById('show-politics').checked,
+    };
+    node.style('display', d => {
+      const matchQ = !q || d.label.toLowerCase().includes(q) || d.id.toLowerCase().includes(q);
+      return (matchQ && typeChecks[d.type]) ? null : 'none';
+    });
+    link.style('display', d => {
+      const s = nodes.find(n => n.id === (d.source.id || d.source));
+      const t = nodes.find(n => n.id === (d.target.id || d.target));
+      if (!s || !t) return 'none';
+      const sVis = (typeChecks[s.type] && (!q || s.label.toLowerCase().includes(q) || s.id.toLowerCase().includes(q)));
+      const tVis = (typeChecks[t.type] && (!q || t.label.toLowerCase().includes(q) || t.id.toLowerCase().includes(q)));
+      return (sVis && tVis) ? null : 'none';
+    });
+    linkLabel.style('display', d => {
+      if (q) return 'none';
+      const s = nodes.find(n => n.id === (d.source.id || d.source));
+      const t = nodes.find(n => n.id === (d.target.id || d.target));
+      return (s && t) ? null : 'none';
+    });
+  }
+
+  ['graph-search'].forEach(id => document.getElementById(id).addEventListener('input', applyFilters));
+  ['show-persons','show-companies','show-events','show-law','show-politics']
+    .forEach(id => document.getElementById(id).addEventListener('change', applyFilters));
+})();
+</script>
+
+</body>
+</html>
